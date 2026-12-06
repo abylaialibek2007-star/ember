@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ember. — екінші мүмкіндік</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#140d22; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.1); --line:rgba(255,255,255,.13);
+  --text:#fff4e8; --muted:#c9b8d9; --fire1:#ffd166; --fire2:#ff7a18; --fire3:#ff3d6e;
+  --ok:#3ddc97; --bad:#ff5c7a; --wait:#ffc857;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,system-ui,"Segoe UI",sans-serif;color:var(--text);min-height:100vh;
+  background:radial-gradient(ellipse at 15% 0%,#3d1d63 0%,transparent 55%),radial-gradient(ellipse at 95% 100%,#601f30 0%,transparent 50%),var(--bg);}
+h1,h2,h3{margin:0 0 10px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.fire-text{background:linear-gradient(135deg,var(--fire1),var(--fire2),var(--fire3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ember{position:fixed;bottom:-12px;border-radius:50%;background:radial-gradient(circle,#ffe29a,#ff7a18 55%,transparent 72%);animation:rise linear infinite;pointer-events:none;z-index:0}
+@keyframes rise{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-110vh) translateX(60px);opacity:0}}
+#app{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(10px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;color:#2a1200;
+  background:linear-gradient(135deg,var(--fire1),var(--fire2) 55%,var(--fire3));box-shadow:0 6px 24px rgba(255,122,24,.35);transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-2px)} .btn:disabled{opacity:.5;cursor:wait;transform:none}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.ok{background:linear-gradient(135deg,#9df7d0,#3ddc97);color:#03301d;box-shadow:0 6px 20px rgba(61,220,151,.25)}
+.btn.bad{background:transparent;border:1px solid var(--bad);color:var(--bad);box-shadow:none}
+.btn.sm{padding:8px 14px;font-size:14px;border-radius:11px}
+.wide{width:100%}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--text);font:inherit}
+select option{background:#24183a}
+input:focus,select:focus{outline:2px solid var(--fire2);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.chip.ok{background:rgba(61,220,151,.14);color:var(--ok)}
+.chip.bad{background:rgba(255,92,122,.14);color:var(--bad)}
+.chip.wait{background:rgba(255,200,87,.14);color:var(--wait)}
+.chip.info{background:rgba(255,209,102,.12);color:var(--fire1)}
+.bird{display:block;overflow:visible}
+.float{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.pulse{animation:pulse 2.6s ease-in-out infinite;transform-origin:100px 110px}
+@keyframes pulse{50%{opacity:.55;transform:scale(1.08)}}
+
+/* login */
+.login-wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center;min-height:calc(100vh - 44px)}
+.hero h1{font-size:52px;line-height:1.05;font-weight:800}
+.hero p{font-size:17px;line-height:1.6;max-width:520px}
+.hero-bird{width:230px;margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:13px}
+.step b{display:flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;margin-bottom:8px;color:#2a1200;background:linear-gradient(135deg,var(--fire1),var(--fire2))}
+.step .ic{font-size:22px;float:right}
+.login-card h2{font-size:26px}
+.demo{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+.demo-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.demo-list button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.demo-list button:hover{border-color:var(--fire2)}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin-right:auto}
+.logo svg{width:46px;height:46px}
+.who{text-align:right;font-size:14px}
+.bell{position:relative;width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:21px;cursor:pointer}
+.bell .badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--fire3);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;animation:pop 1.2s ease-in-out infinite}
+@keyframes pop{50%{transform:scale(1.15)}}
+
+/* student */
+.banner{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:center;margin-bottom:22px;
+  background:linear-gradient(120deg,rgba(255,122,24,.18),rgba(255,61,110,.12) 50%,rgba(120,70,200,.15));}
+.banner h2{font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.subj{display:flex;flex-direction:column;gap:12px}
+.subj-head{display:flex;gap:14px;align-items:center}
+.subj-ic{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--card2);border:1px solid var(--line);flex-shrink:0}
+.subj-head h3{margin:0;font-size:18px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.num{background:rgba(0,0,0,.22);border-radius:12px;padding:9px;text-align:center}
+.num small{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.num b{font-size:19px}
+.bar{height:10px;border-radius:5px;background:rgba(0,0,0,.3);position:relative;overflow:visible}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--fire3),var(--fire2),var(--fire1))}
+.bar .mark{position:absolute;top:-5px;width:2px;height:20px;background:#fff;opacity:.7}
+.bar .mark span{position:absolute;top:21px;left:-14px;font-size:10px;color:var(--muted);white-space:nowrap}
+.why{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* face */
+.face-wrap{max-width:560px;margin:30px auto;text-align:center}
+.face-ring{position:relative;width:280px;height:280px;margin:22px auto;border-radius:50%;overflow:hidden;border:4px solid var(--line);background:#0c0816}
+.face-ring video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.face-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px}
+.face-ring .scan{position:absolute;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent,var(--fire1),transparent);box-shadow:0 0 18px var(--fire2);top:0;opacity:0}
+.face-ring.scanning{border-color:var(--fire2);box-shadow:0 0 40px rgba(255,122,24,.5)}
+.face-ring.scanning .scan{opacity:1;animation:scan 1s linear infinite}
+@keyframes scan{0%{top:0}50%{top:calc(100% - 4px)}100%{top:0}}
+.face-ring.verified{border-color:var(--ok);box-shadow:0 0 40px rgba(61,220,151,.45)}
+.corner{position:absolute;width:40px;height:40px;border:4px solid var(--fire1);z-index:2}
+.face-box{position:relative;width:320px;height:320px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.c1{top:0;left:0;border-right:0;border-bottom:0;border-radius:14px 0 0 0}.c2{top:0;right:0;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+.c3{bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 14px}.c4{bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 14px 0}
+#fstatus{font-size:17px;min-height:26px}
+
+/* test */
+.test-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.timer{font-size:22px;font-weight:800;padding:8px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.map{position:relative;padding:18px 10px 8px;margin-bottom:18px}
+.road{position:absolute;left:30px;right:30px;top:38px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 12px,transparent 12px 22px)}
+.road-done{position:absolute;left:30px;top:38px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--fire3),var(--fire2),var(--fire1));transition:width .4s}
+.stations{position:relative;display:flex;justify-content:space-between}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px;width:60px}
+.st .dot{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:#241838;border:2px solid var(--line);font-size:15px}
+.st.done .dot{background:linear-gradient(135deg,var(--fire1),var(--fire2));color:#2a1200;border-color:transparent}
+.st.cur .dot{border-color:var(--fire1);box-shadow:0 0 0 6px rgba(255,209,102,.18);animation:pop 1.4s ease-in-out infinite}
+.st small{font-size:11px;color:var(--muted)}
+.test-body{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
+.grow{text-align:center}
+.grow p{font-size:13px;color:var(--muted);margin:6px 0 0}
+.q-pic{width:96px;height:96px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:54px;background:linear-gradient(135deg,rgba(255,209,102,.2),rgba(255,61,110,.2));border:1px solid var(--line);margin-bottom:14px}
+.q-text{font-size:21px;font-weight:700;line-height:1.4;margin:6px 0 16px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{text-align:left;padding:15px 16px;border-radius:15px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;cursor:pointer;display:flex;gap:12px;align-items:center;transition:all .15s}
+.opt:hover{border-color:var(--fire2);background:var(--card2)}
+.opt .l{width:30px;height:30px;border-radius:9px;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.opt.sel{border-color:var(--fire1);background:rgba(255,170,60,.16)}
+.opt.sel .l{background:linear-gradient(135deg,var(--fire1),var(--fire2));color:#2a1200}
+
+/* result */
+.result{max-width:760px;margin:10px auto;text-align:center}
+.result .big{font-size:56px;font-weight:800;margin:4px 0}
+.formula{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+.formula .num{min-width:110px}
+.review{text-align:left;margin-top:18px}
+.rv{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rv:last-child{border:0}
+
+/* teacher */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{padding:16px}
+.stat small{color:var(--muted);font-size:13px} .stat b{display:block;font-size:30px;margin-top:4px}
+.toolbar{display:flex;gap:12px;align-items:end;margin-bottom:16px;flex-wrap:wrap}
+.toolbar>div{min-width:220px}
+.req{display:grid;grid-template-columns:52px 1.3fr 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border:0}
+.ava{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#2a1200;background:linear-gradient(135deg,var(--fire1),var(--fire2))}
+.acts{display:flex;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}
+
+/* modal + toasts */
+.modal-bg{position:fixed;inset:0;background:rgba(5,2,12,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{max-width:620px;width:100%;background:#21163a;border:1px solid var(--line);border-radius:22px;padding:26px}
+.modal ol{line-height:1.7;padding-left:20px}
+.modal li{margin-bottom:6px}
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:60}
+.toast{background:#2a1c45;border:1px solid var(--fire2);border-radius:14px;padding:13px 16px;max-width:340px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .3s ease-out}
+@keyframes tin{from{transform:translateY(20px);opacity:0}}
+/* brand + fire */
+.brand{font-weight:800;letter-spacing:-.04em;font-size:26px;line-height:1}
+.brand i{font-style:normal;color:var(--fire2)}
+.brand.big{font-size:clamp(64px,9vw,104px);margin:0}
+.tagline{font-size:15px;letter-spacing:.02em;color:var(--fire1);margin:6px 0 14px}
+.firebed{position:fixed;left:0;right:0;bottom:0;height:130px;pointer-events:none;z-index:0;opacity:.45;-webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}
+.fl{position:absolute;bottom:-18px;border-radius:50% 50% 45% 45% / 65% 65% 35% 35%;background:radial-gradient(ellipse at 50% 88%,#fff3b8 0%,#ffd166 18%,#ff7a18 45%,rgba(255,61,110,.55) 68%,transparent 71%);filter:blur(3px);transform-origin:50% 100%;animation:flick 1.8s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes flick{0%{transform:scale(1,1) skewX(-3deg)}33%{transform:scale(.9,1.2) skewX(3deg)}66%{transform:scale(1.07,.9) skewX(-2deg)}100%{transform:scale(.95,1.12) skewX(2deg)}}
+.camp{position:relative;width:200px;height:74px;margin:-46px auto 0}
+.hero .camp{margin:-50px 0 8px 15px}
+.camp .fl{bottom:0;filter:blur(2px)}
+.wing{transform-origin:94px 100px;animation:flap 3.2s ease-in-out infinite}
+@keyframes flap{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+.tail{transform-origin:100px 126px;animation:sway 4s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(3deg)}}
+.spark{animation:twinkle 2s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.15}}
+@media (max-width:1000px){.st{width:40px}.st .dot{width:34px;height:34px;font-size:13px}.st small{font-size:10px}.road,.road-done{top:34px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.foot{text-align:center;margin:36px 0 10px;font-size:12px;color:var(--muted)}
+.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
+
+@media (max-width:860px){
+  .login-wrap,.banner,.test-body{grid-template-columns:1fr}
+  .hero h1{font-size:38px}
+  .steps,.stats{grid-template-columns:1fr 1fr}
+  .opts{grid-template-columns:1fr}
+  .req{grid-template-columns:52px 1fr}
+  .st{width:34px}.st .dot{width:30px;height:30px;font-size:12px}.st small{display:none}
+  .road,.road-done{top:32px}
+}
+</style>
+</head>
+<body>
+<div id="embers"></div>
+<div class="firebed" id="firebed"></div>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toasts"></div>
+
+<script>
+/* =========================================================
+   ЕРЕЖЕЛЕР (сандарды осы жерде өзгертуге болады)
+   ========================================================= */
+const CONFIG = {
+  PASS_MIN: 50,          // допуск үшін орташа РК кемінде осындай болуы керек
+  ELIGIBLE_MIN: 25,      // мүмкіндік сұрау үшін орташа РК кемінде осындай
+  ATTENDANCE_MIN: 70,    // сабаққа қатысу кемінде осындай болуы керек, %
+  TEST_PASS_PERCENT: 60, // тесттен өту шегі, %
+  NEW_RK_ON_PASS: 50,    // тесттен өтсе, жаңа орташа РК
+  TEST_MINUTES: 20       // тест уақыты, минут
+};
+
+/* =========================================================
+   ДЕМО ДЕРЕКТЕР
+   ========================================================= */
+const WEEKS = Array.from({length:15}, (_, i) => i + 1); // әр аптаға бір сұрақ
+const SUBJECTS = {
+  mat: { name:"Құрылыс материалдары", prof:"Құрылыс", icon:"🧱", questions:[
+    {pic:"🪨", t:"Цементтің негізгі шикізаты қандай?", o:["Құм мен су","Әктас пен саз","Гипс пен ағаш","Темір мен көмір"], a:1},
+    {pic:"🏗️", t:"Бетонның құрамына не кіреді?", o:["Цемент, құм, қиыршық тас, су","Тек цемент пен су","Саз бен сабан","Гипс пен әк"], a:0},
+    {pic:"🧪", t:"Бетон текше үлгісі беріктікке неше тәулікте сыналады (стандарт)?", o:["3","7","14","28"], a:3},
+    {pic:"🧱", t:"Қарапайым кірпіштің стандартты өлшемі (мм):", o:["250×120×65","200×100×50","300×150×80","240×115×71"], a:0},
+    {pic:"🔩", t:"Темірбетонда арматура не үшін керек?", o:["Салмақты азайту үшін","Түсін өзгерту үшін","Созылуға беріктікті арттыру үшін","Жылу оқшаулау үшін"], a:2},
+    {pic:"💧", t:"Төмендегілердің қайсысы гидрооқшаулау материалы?", o:["Гипс","Битум","Ағаш","Құм"], a:1},
+    {pic:"🌡️", t:"Жылу оқшаулағыш материалды табыңыз:", o:["Минералды мақта","Болат","Гранит","Бетон"], a:0},
+    {pic:"📊", t:"В25 бетон класындағы «25» саны нені білдіреді?", o:["Тығыздықты, кг/м³","Сығылуға беріктікті, МПа","Аязға төзімділікті","Су сіңіргіштікті, %"], a:1},
+    {pic:"🪵", t:"Ылғалды ағаш кепкенде не болады?", o:["Ұлғаяды","Ештеңе болмайды","Шөгеді және жарылуы мүмкін","Беріктігі күрт төмендейді"], a:2},
+    {pic:"⏱️", t:"Гипс цементпен салыстырғанда қалай қатаяды?", o:["Әлдеқайда баяу","Әлдеқайда тез","Бірдей","Мүлдем қатаймайды"], a:1},
+    {pic:"🔥", t:"Керамикалық кірпіш шамамен қандай температурада күйдіріледі?", o:["100–200 °C","300–400 °C","900–1000 °C","2000 °C-тан жоғары"], a:2},
+    {pic:"🧊", t:"Бетонның аязға төзімділік маркасы қай әріппен белгіленеді?", o:["W","F","B","M"], a:1},
+    {pic:"💦", t:"Бетонның су өткізбеушілік маркасы қай әріппен белгіленеді?", o:["W","F","D","P"], a:0},
+    {pic:"🪟", t:"Шыны негізінен қандай шикізаттан жасалады?", o:["Кварц құмы","Саз","Ағаш үгіндісі","Гипс"], a:0},
+    {pic:"⚖️", t:"Ауыр бетонның орташа тығыздығы шамамен қанша?", o:["500 кг/м³","1000 кг/м³","2400 кг/м³","5000 кг/м³"], a:2}
+  ]},
+  graph: { name:"Инженерлік графика", prof:"Құрылыс", icon:"📐", questions:[
+    {pic:"🧊", t:"Фронталь проекциялар жазықтығы қалай белгіленеді?", o:["П1","П2","П3","П4"], a:1},
+    {pic:"⬇️", t:"Горизонталь проекциялар жазықтығы:", o:["П1","П2","П3","П0"], a:0},
+    {pic:"➡️", t:"Профиль проекциялар жазықтығы:", o:["П1","П2","П3","П5"], a:2},
+    {pic:"🗂️", t:"Сызбаның негізгі жазуы (штамп) қай жерде орналасады?", o:["Жоғарғы сол жақта","Төменгі оң жақта","Ортасында","Жоғарғы оң жақта"], a:1},
+    {pic:"📄", t:"А4 форматының өлшемі (мм):", o:["297×420","148×210","210×297","420×594"], a:2},
+    {pic:"📏", t:"1:100 масштабында сызбадағы 1 см нақты қаншаға тең?", o:["10 см","1 м","10 м","100 м"], a:1},
+    {pic:"👁️", t:"Көрінбейтін контур қандай сызықпен сызылады?", o:["Тұтас жуан","Штрих сызық","Штрих-пунктир","Толқынды"], a:1},
+    {pic:"➕", t:"Ось және центр сызықтары қандай сызықпен сызылады?", o:["Штрих-пунктир","Тұтас жіңішке","Штрих сызық","Толқынды"], a:0},
+    {pic:"🔪", t:"Қиманың тіліктен айырмашылығы неде?", o:["Қимада бүкіл бөлшек көрсетіледі","Қимада тек кесу жазықтығындағы фигура көрсетіледі","Айырмашылығы жоқ","Қима тек 3D-да болады"], a:1},
+    {pic:"🔺", t:"Изометрияда осьтер арасындағы бұрыш қанша?", o:["90°","45°","120°","60°"], a:2},
+    {pic:"✏️", t:"Негізгі тұтас жуан сызықтың қалыңдығы (S) қандай аралықта болады?", o:["0,1–0,2 мм","0,5–1,4 мм","2–3 мм","5 мм"], a:1},
+    {pic:"🔢", t:"Сызбадағы сызықтық өлшемдер қандай бірлікпен беріледі?", o:["Сантиметр","Миллиметр","Метр","Дюйм"], a:1},
+    {pic:"🔍", t:"Төмендегілердің қайсысы үлкейту масштабы?", o:["1:2","1:100","2:1","1:1"], a:2},
+    {pic:"📄", t:"А3 форматының өлшемі (мм):", o:["297×420","210×297","420×594","148×210"], a:0},
+    {pic:"🧭", t:"Негізгі көріністердің ішінде басты көрініс қайсы?", o:["Үстіңгі көрініс","Сол жақ көрініс","Алдыңғы көрініс","Астыңғы көрініс"], a:2}
+  ]},
+  py: { name:"Программалау негіздері", prof:"Ақпараттық жүйелер", icon:"💻", questions:[
+    {pic:"🧮", t:"print(2 + 3 * 2) нәтижесі қандай?", o:["10","8","12","7"], a:1},
+    {pic:"📋", t:"Python-да тізім қалай жазылады?", o:["(1, 2, 3)","{1, 2, 3}","[1, 2, 3]","<1, 2, 3>"], a:2},
+    {pic:"🔤", t:'len("сәлем") нәтижесі қандай?', o:["4","5","6","10"], a:1},
+    {pic:"🔀", t:"Шарт операторы қалай жазылады?", o:["for","while","if","def"], a:2},
+    {pic:"🔁", t:"for i in range(3) циклі неше рет орындалады?", o:["2","3","4","Шексіз"], a:1},
+    {pic:"➗", t:"7 // 2 нәтижесі қандай?", o:["3.5","3","4","1"], a:1},
+    {pic:"🧩", t:"7 % 2 нәтижесі қандай?", o:["1","3","0","3.5"], a:0},
+    {pic:"🛠️", t:"Функция қандай сөзбен жарияланады?", o:["func","function","def","lambda only"], a:2},
+    {pic:"🔢", t:"type(3.0) нәтижесі:", o:["int","float","str","double"], a:1},
+    {pic:"✖️", t:'"a" * 3 нәтижесі:', o:['"a3"','"aaa"',"Қате шығады",'"a a a"'], a:1},
+    {pic:"✅", t:"bool(0) нәтижесі:", o:["True","False","0","None"], a:1},
+    {pic:"📒", t:"Сөздік (dict) қалай жазылады?", o:['{"a": 1}','["a", 1]','("a", 1)','<"a": 1>'], a:0},
+    {pic:"➕", t:"Тізімнің соңына элемент қосатын әдіс:", o:["add()","push()","append()","insert_end()"], a:2},
+    {pic:"🔠", t:'"Python"[0] нәтижесі:', o:['"P"','"n"','"y"',"Қате шығады"], a:0},
+    {pic:"⚠️", t:"Қателерді ұстау үшін қандай құрылым қолданылады?", o:["if / else","try / except","for / in","def / return"], a:1}
+  ]},
+  db: { name:"Деректер базасы", prof:"Ақпараттық жүйелер", icon:"🗄️", questions:[
+    {pic:"🔍", t:"Кестеден деректерді таңдайтын SQL командасы:", o:["GET","SELECT","SHOW","FIND"], a:1},
+    {pic:"➕", t:"Кестеге жаңа жол қосу командасы:", o:["ADD","INSERT","PUT","APPEND"], a:1},
+    {pic:"🗑️", t:"Жолдарды жою командасы:", o:["REMOVE","DROP ROW","DELETE","ERASE"], a:2},
+    {pic:"✏️", t:"Бар деректерді өзгерту командасы:", o:["UPDATE","CHANGE","MODIFY","EDIT"], a:0},
+    {pic:"🔑", t:"Әр жолды бірегей анықтайтын кілт:", o:["FOREIGN KEY","PRIMARY KEY","INDEX","UNIQUE NAME"], a:1},
+    {pic:"🔗", t:"Басқа кестеге сілтейтін кілт:", o:["PRIMARY KEY","LINK KEY","FOREIGN KEY","MAIN KEY"], a:2},
+    {pic:"🧹", t:"Жолдарды шарт бойынша сүзгілеу:", o:["WHERE","IF","FILTER","WHEN"], a:0},
+    {pic:"↕️", t:"Нәтижені сұрыптау:", o:["SORT","ORDER BY","GROUP BY","ARRANGE"], a:1},
+    {pic:"#️⃣", t:"Жолдар санын санайтын функция:", o:["SUM(*)","COUNT(*)","NUM(*)","TOTAL(*)"], a:1},
+    {pic:"🧺", t:"Жолдарды топтау:", o:["GROUP BY","ORDER BY","CLUSTER","JOIN"], a:0},
+    {pic:"🪢", t:"Екі кестені байланыс бойынша біріктіру:", o:["JOIN","MERGE","LINK","ATTACH"], a:0},
+    {pic:"🧱", t:"Жаңа кесте құру командасы:", o:["NEW TABLE","CREATE TABLE","MAKE TABLE","ADD TABLE"], a:1},
+    {pic:"💣", t:"Кестені құрылымымен бірге толық жою:", o:["DELETE TABLE","REMOVE TABLE","DROP TABLE","CLEAR TABLE"], a:2},
+    {pic:"🔁", t:"Нәтижеден қайталанатын мәндерді алып тастау:", o:["UNIQUE","DISTINCT","SINGLE","ONLY"], a:1},
+    {pic:"📈", t:"Бағандағы мәндердің орташасын есептейтін функция:", o:["MEAN()","AVG()","MID()","MIDDLE()"], a:1}
+  ]}
+};
+WEEKS.forEach((w,i)=>Object.values(SUBJECTS).forEach(s=>s.questions[i].week=w));
+
+const GROUPS = {"ҚҰР-24-1":"Құрылыс", "АЖ-24-2":"Ақпараттық жүйелер"};
+const USERS = {
+  aidos:  {pass:"1234", role:"student", name:"Айдос Серікұлы",   group:"ҚҰР-24-1", subjects:[{id:"mat",rk1:40,rk2:44,att:85},{id:"graph",rk1:80,rk2:75,att:90}]},
+  aruzhan:{pass:"1234", role:"student", name:"Аружан Қайратқызы",group:"ҚҰР-24-1", subjects:[{id:"mat",rk1:70,rk2:65,att:88},{id:"graph",rk1:30,rk2:36,att:72}]},
+  nurlan: {pass:"1234", role:"student", name:"Нұрлан Бекұлы",    group:"ҚҰР-24-1", subjects:[{id:"mat",rk1:20,rk2:18,att:40},{id:"graph",rk1:55,rk2:50,att:60}]},
+  dana:   {pass:"1234", role:"student", name:"Дана Ерланқызы",   group:"ҚҰР-24-1", subjects:[{id:"mat",rk1:85,rk2:90,att:95},{id:"graph",rk1:88,rk2:92,att:97}]},
+  erlan:  {pass:"1234", role:"student", name:"Ерлан Маратұлы",   group:"АЖ-24-2",  subjects:[{id:"py",rk1:45,rk2:52,att:80},{id:"db",rk1:70,rk2:72,att:85}]},
+  madina: {pass:"1234", role:"student", name:"Мадина Асқарқызы", group:"АЖ-24-2",  subjects:[{id:"py",rk1:60,rk2:66,att:78},{id:"db",rk1:38,rk2:30,att:65}]},
+  timur:  {pass:"1234", role:"student", name:"Тимур Ғаниұлы",    group:"АЖ-24-2",  subjects:[{id:"py",rk1:24,rk2:20,att:90},{id:"db",rk1:52,rk2:58,att:92}]},
+  aigerim:{pass:"1234", role:"student", name:"Әйгерім Нұрқызы",  group:"АЖ-24-2",  subjects:[{id:"py",rk1:91,rk2:87,att:99},{id:"db",rk1:84,rk2:80,att:96}]},
+  teacher:{pass:"1234", role:"teacher", name:"Гүлнар Төлегенқызы"}
+};
+
+/* =========================================================
+   КҮЙ (браузерде сақталады)
+   ========================================================= */
+const KEY = "ekinshi_mumkindik_v1";
+// Браузер жадқа рұқсат бермесе, деректер тек бет ашық тұрғанда сақталады
+const mem = {};
+function store(kind){
+  try{ const s = window[kind]; s.setItem("_t","1"); s.removeItem("_t"); return s; }
+  catch(e){ return {getItem:k => (kind+k) in mem ? mem[kind+k] : null, setItem:(k,v) => { mem[kind+k] = String(v); }, removeItem:k => { delete mem[kind+k]; }}; }
+}
+const LS = store("localStorage"), SS = store("sessionStorage");
+let state = loadState();
+function loadState(){ try{ return JSON.parse(LS.getItem(KEY)) || {requests:{}}; }catch(e){ return {requests:{}}; } }
+function save(){ LS.setItem(KEY, JSON.stringify(state)); }
+let session = null;
+try{ session = JSON.parse(SS.getItem("em_session") || "null"); }catch(e){}
+if (session && !USERS[session]) session = null;
+let view = session ? (USERS[session].role === "teacher" ? "teacher" : "student") : "login";
+let currentSubject = null, stream = null, test = null, timer = null, groupFilter = "all";
+const app = document.getElementById("app");
+
+/* =========================================================
+   ЕРЕЖЕ ЛОГИКАСЫ
+   ========================================================= */
+const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+const rkAvg = s => (s.rk1 + s.rk2) / 2;
+function check(s){
+  const a = rkAvg(s);
+  if (a >= CONFIG.PASS_MIN) return {code:"ok", text:`Орташа РК ${fmt(a)} ≥ ${CONFIG.PASS_MIN} — допуск бар, тест қажет емес.`};
+  if (s.att < CONFIG.ATTENDANCE_MIN) return {code:"noatt", text:`Қатысу ${s.att}% < ${CONFIG.ATTENDANCE_MIN}% — мүмкіндік берілмейді.`};
+  if (a < CONFIG.ELIGIBLE_MIN) return {code:"toolow", text:`Орташа РК ${fmt(a)} < ${CONFIG.ELIGIBLE_MIN} — тым төмен, мүмкіндік берілмейді.`};
+  return {code:"eligible", text:`Орташа РК ${fmt(a)} < ${CONFIG.PASS_MIN}, бірақ қатысу ${s.att}% ≥ ${CONFIG.ATTENDANCE_MIN}% — мүмкіндік сұрай аласыз.`};
+}
+const reqKey = (login, sid) => login + "|" + sid;
+const getReq = (login, sid) => state.requests[reqKey(login, sid)];
+const user = () => USERS[session];
+const pendingCount = () => Object.values(state.requests).filter(r => r.status === "pending").length;
+
+/* =========================================================
+   СУРЕТТЕР (SVG феникс)
+   ========================================================= */
+function phoenix(stage, size){
+  size = size || 200;
+  const id = "p" + Math.random().toString(36).slice(2,8);
+  const defs = `<defs>
+    <linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset=".55" stop-color="#ff7a18"/><stop offset="1" stop-color="#ff3d6e"/></linearGradient>
+    <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3dc"/><stop offset="1" stop-color="#ffb35c"/></linearGradient>
+    <radialGradient id="${id}g"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".6"/><stop offset="1" stop-color="#ff3d6e" stop-opacity="0"/></radialGradient></defs>`;
+  const glow = `<circle cx="100" cy="110" r="92" fill="url(#${id}g)" class="pulse"/>`;
+  const F = `url(#${id}f)`, E = `url(#${id}e)`;
+  const egg = `<ellipse cx="100" cy="118" rx="44" ry="56" fill="${E}"/>
+    <path d="M78 98 q6 -10 12 0 t12 0" stroke="#ff7a18" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+    <circle cx="120" cy="136" r="6" fill="#ff7a18" opacity=".45"/><circle cx="84" cy="142" r="4" fill="#ff3d6e" opacity=".45"/>`;
+  const crack = `M57 116 l12 -8 l10 10 l12 -10 l12 9 l12 -9 l12 8 l7 -4`;
+  let body = "";
+  if (stage === 0) body = egg;
+  else if (stage === 1) body = egg + `<path d="${crack}" stroke="#7a3300" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <path d="M100 58 C 92 46, 104 36, 100 22 C 112 34, 112 48, 104 60 Z" fill="${F}"/>`;
+  else if (stage === 2) body = `
+    <ellipse cx="68" cy="112" rx="10" ry="18" fill="${F}" transform="rotate(30 68 112)"/>
+    <ellipse cx="132" cy="112" rx="10" ry="18" fill="${F}" transform="rotate(-30 132 112)"/>
+    <circle cx="100" cy="118" r="32" fill="${F}"/>
+    <circle cx="100" cy="78" r="21" fill="${F}"/>
+    <path d="M100 58 C 95 48, 103 42, 100 32 C 109 42, 108 52, 104 59 Z" fill="#ffd166"/>
+    <circle cx="93" cy="76" r="3.2" fill="#2a1200"/><circle cx="107" cy="76" r="3.2" fill="#2a1200"/>
+    <path d="M95 84 L100 92 L105 84 Z" fill="#ffd166"/>
+    <path d="M56 132 l12 -8 l10 10 l12 -10 l12 9 l12 -9 l12 8 l8 -4 C 146 176, 54 176, 56 132 Z" fill="${E}"/>`;
+  else body = phoenixFull(id);
+  return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" class="bird" aria-hidden="true">${defs}${glow}${body}</svg>`;
+}
+
+/* Қауырсынды феникс: әр қанат 3 қабат қауырсыннан тұрады */
+function featherPath(L, w){
+  return `M0 0 C ${w} ${-L*0.3}, ${w*0.8} ${-L*0.75}, 0 ${-L} C ${-w*0.8} ${-L*0.75}, ${-w} ${-L*0.3}, 0 0 Z`;
+}
+function fan(n, a0, a1, L0, L1, w, fill){
+  let s = "";
+  for (let i = 0; i < n; i++){
+    const t = i / (n - 1), a = a0 + (a1 - a0) * t, L = L0 + (L1 - L0) * t;
+    s += `<path d="${featherPath(L, w)}" fill="${fill}" stroke="rgba(110,15,40,.35)" stroke-width=".6" transform="translate(94 100) rotate(${a.toFixed(1)})"/>`;
+  }
+  return s;
+}
+function phoenixFull(id){
+  const defs = `<defs>
+    <linearGradient id="${id}w1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffc24d"/><stop offset=".55" stop-color="#ff6a1a"/><stop offset="1" stop-color="#e8265e"/></linearGradient>
+    <linearGradient id="${id}w2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
+    <linearGradient id="${id}w3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6d0"/><stop offset="1" stop-color="#ffc04d"/></linearGradient></defs>`;
+  const wing = fan(10, -12, -112, 100, 50, 9, `url(#${id}w1)`) + fan(8, -22, -102, 74, 40, 8, `url(#${id}w2)`) + fan(6, -32, -96, 46, 26, 7, `url(#${id}w3)`);
+  let tail = "";
+  [-2,-1,0,1,2].forEach(k => {
+    const a = 180 + k * 15, L = 74 - Math.abs(k) * 9, r = a * Math.PI / 180;
+    const ex = (100 + Math.sin(r) * L * 0.8).toFixed(1), ey = (126 - Math.cos(r) * L * 0.8).toFixed(1);
+    tail += `<path d="${featherPath(L, 7)}" fill="url(#${id}w1)" transform="translate(100 126) rotate(${a})"/>
+      <circle cx="${ex}" cy="${ey}" r="4.5" fill="#ffd166"/><circle cx="${ex}" cy="${ey}" r="2" fill="#ff3d6e"/>`;
+  });
+  const sparks = [[30,40,2.5,0],[170,46,2,.6],[24,120,1.8,1.1],[178,128,2.4,.3],[60,18,1.6,1.4],[142,16,2,.9]]
+    .map(([x,y,r,d]) => `<circle class="spark" cx="${x}" cy="${y}" r="${r}" fill="#ffd166" style="animation-delay:${d}s"/>`).join("");
+  const crest = [-28,0,28].map(a => `<path d="M0 0 C 4 -6, 3 -14, 0 -24 C -3 -14, -4 -6, 0 0 Z" fill="#ffd166" transform="translate(100 60) rotate(${a})"/>`).join("");
+  return `${defs}${sparks}
+    <g class="tail">${tail}</g>
+    <g class="wing">${wing}</g>
+    <g transform="translate(200 0) scale(-1 1)"><g class="wing">${wing}</g></g>
+    <path d="M100 80 C 115 88, 117 114, 106 134 C 103 140, 97 140, 94 134 C 83 114, 85 88, 100 80 Z" fill="url(#${id}f)"/>
+    <ellipse cx="100" cy="108" rx="6" ry="15" fill="#ffe8a3" opacity=".55"/>
+    ${crest}
+    <circle cx="100" cy="70" r="12.5" fill="url(#${id}f)"/>
+    <circle cx="95.5" cy="69" r="2.3" fill="#2a1200"/><circle cx="104.5" cy="69" r="2.3" fill="#2a1200"/>
+    <circle cx="96.2" cy="68.3" r=".8" fill="#fff"/><circle cx="105.2" cy="68.3" r=".8" fill="#fff"/>
+    <path d="M97 74 L100 81 L103 74 Q100 75.5 97 74 Z" fill="#ffd166"/>`;
+}
+
+/* Анимацияланған от (CSS жалын) */
+function campfire(){
+  const f = [[20,44,62,0],[52,52,84,.35],[92,60,104,.15],[134,50,80,.5],[166,40,58,.25],[74,36,70,.7],[118,34,66,.9]];
+  return `<div class="camp">${f.map(([l,w,h,d]) => `<span class="fl" style="left:${l}px;width:${w}px;height:${h}px;animation-delay:-${d}s;animation-duration:${1.2 + d}s"></span>`).join("")}</div>`;
+}
+
+/* =========================================================
+   КӨМЕКШІ
+   ========================================================= */
+function toast(msg){
+  const t = document.createElement("div"); t.className = "toast"; t.innerHTML = msg;
+  document.getElementById("toasts").appendChild(t);
+  setTimeout(() => t.remove(), 4500);
+}
+function initials(name){ return name.split(" ").map(w => w[0]).join("").slice(0,2); }
+function topBar(){
+  const u = user(), isT = u.role === "teacher", p = pendingCount();
+  return `<div class="top">
+    <div class="logo">${phoenix(3,46)} <span class="brand">ember<i>.</i></span></div>
+    <div class="who"><b>${u.name}</b><br><span class="muted">${isT ? "Оқытушы" : "Студент · " + u.group}</span></div>
+    ${isT ? `<button class="bell" onclick="toast(pendingCount() ? '🔔 Күтудегі өтінімдер: ' + pendingCount() : '🔔 Жаңа өтінім жоқ')" aria-label="Хабарламалар">🔔${p ? `<span class="badge">${p}</span>` : ""}</button>` : ""}
+    <button class="btn ghost sm" onclick="showRules()">📜 Ережелер</button>
+    <button class="btn ghost sm" onclick="logout()">Шығу</button>
+  </div>`;
+}
+function foot(){ return `<div class="foot">ember. · оқу жобасы · деректер демо, тек осы браузерде сақталады · <button onclick="resetDemo()">Демо деректерді тазалау</button></div>`; }
+
+function showRules(){
+  document.getElementById("modal").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h2>📜 Ережелер</h2>
+    <ol>
+      <li>Орташа РК = (РК1 + РК2) / 2. Егер ол <b>${CONFIG.PASS_MIN}</b> немесе одан жоғары болса, допуск бар, тест қажет емес.</li>
+      <li>Мүмкіндік сұрау үшін орташа РК <b>${CONFIG.ELIGIBLE_MIN}</b> мен <b>${CONFIG.PASS_MIN}</b> аралығында болуы керек (${CONFIG.PASS_MIN}-ді қоспағанда).</li>
+      <li>Сабаққа қатысу кемінде <b>${CONFIG.ATTENDANCE_MIN}%</b> болуы керек.</li>
+      <li>Студент өтінім жібергенде мұғалімге хабарлама барады. Кімге мүмкіндік беру керегін <b>тек мұғалім</b> шешеді.</li>
+      <li>Тестке кіру алдында Face ID арқылы тұлға тексеріледі. Тест — семестрдің 1–15 апталарындағы тақырыптар бойынша 15 сұрақ (әр аптаға біреуден), уақыты ${CONFIG.TEST_MINUTES} минут.</li>
+      <li>Дұрыс жауаптар <b>${CONFIG.TEST_PASS_PERCENT}%</b> немесе одан көп болса, орташа РК <b>${CONFIG.NEW_RK_ON_PASS}</b>-ге көтеріледі. Одан жоғары қойылмайды. Аз болса, РК өзгермейді.</li>
+      <li>Тестті тек <b>бір рет</b> тапсыруға болады.</li>
+    </ol>
+    <p class="muted small"><b>Құрал не істемейді:</b> нақты университет порталына қосылмайды (тек демо аккаунттар), бет суретін сақтамайды және ешқайда жібермейді, мұғалімнің орнына шешім қабылдамайды, РК-ны ${CONFIG.NEW_RK_ON_PASS}-ден жоғары көтермейді.</p>
+    <button class="btn wide" onclick="closeModal()">Түсінікті</button>
+  </div></div>`;
+}
+function closeModal(){ document.getElementById("modal").innerHTML = ""; }
+
+/* =========================================================
+   ЭКРАНДАР
+   ========================================================= */
+function render(){
+  if (view !== "test" && timer){ clearInterval(timer); timer = null; }
+  if (view !== "face") stopCam();
+  if (view === "login") viewLogin();
+  else if (view === "student") viewStudent();
+  else if (view === "teacher") viewTeacher();
+  else if (view === "face") viewFace();
+  else if (view === "test") viewTest();
+  else if (view === "result") viewResult();
+  window.scrollTo(0,0);
+}
+
+/* ---------- 1. Кіру ---------- */
+function viewLogin(){
+  const demo = Object.entries(USERS).map(([k,u]) => `<button type="button" onclick="fillDemo('${k}')">${u.role==="teacher" ? "👩‍🏫" : "🎓"} ${k}</button>`).join("");
+  app.innerHTML = `<div class="login-wrap">
+    <div class="hero">
+      <div class="hero-bird float">${phoenix(3,230)}</div>
+      ${campfire()}
+      <h1 class="brand big">ember<i>.</i></h1>
+      <div class="tagline">екінші мүмкіндік · second chance</div>
+      <p class="muted">РК нашар болса, күлден қайта көтеріл. Мұғалім рұқсат берсе, бүкіл семестр бойынша арнайы тест тапсырып, допуск алуға болады.</p>
+      <div class="steps">
+        <div class="step"><span class="ic">🔐</span><b>1</b>Порталға кіру</div>
+        <div class="step"><span class="ic">🙋</span><b>2</b>Мүмкіндік сұрау</div>
+        <div class="step"><span class="ic">👩‍🏫</span><b>3</b>Мұғалім таңдайды</div>
+        <div class="step"><span class="ic">🧑‍💻</span><b>4</b>Face ID + тест</div>
+      </div>
+    </div>
+    <form class="card login-card" onsubmit="doLogin(event)">
+      <h2>Кіру</h2>
+      <p class="muted small">Бұл демо прототип: тек төмендегі демо аккаунттармен кіруге болады. Шын құпиясөзіңізді енгізбеңіз.</p>
+      <label for="lg">Логин</label><input id="lg" autocomplete="username" placeholder="aidos" oninput="lerr.textContent=''">
+      <label for="pw">Құпиясөз</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••" oninput="lerr.textContent=''">
+      <div id="lerr" class="err"></div>
+      <button class="btn wide" type="submit">Кіру →</button>
+      <div class="demo"><div class="small muted">Демо аккаунттар (барлығының құпиясөзі <b>1234</b>), біреуін басыңыз:</div><div class="demo-list">${demo}</div></div>
+    </form>
+  </div>`;
+}
+function fillDemo(k){ document.getElementById("lg").value = k; document.getElementById("pw").value = "1234"; }
+function doLogin(e){
+  e.preventDefault();
+  const lg = document.getElementById("lg").value.trim().toLowerCase(), pw = document.getElementById("pw").value;
+  const err = document.getElementById("lerr");
+  if (!lg || !pw){ err.textContent = "Логин мен құпиясөзді енгізіңіз."; return; }
+  const u = USERS[lg];
+  if (!u || u.pass !== pw){ err.textContent = "Логин немесе құпиясөз қате. Қайта көріңіз."; return; }
+  session = lg; SS.setItem("em_session", lg);
+  view = u.role === "teacher" ? "teacher" : "student";
+  render();
+  if (u.role === "teacher" && pendingCount()) toast(`🔔 Сізге <b>${pendingCount()}</b> жаңа өтінім келді: студенттерге баға керек.`);
+}
+function logout(){ session = null; SS.removeItem("em_session"); view = "login"; render(); }
+
+/* ---------- 2. Студент кабинеті ---------- */
+function finalizeAbandoned(){
+  // Тест басталып, аяқталмай қалса — бір ғана мүмкіндік ережесі бойынша жауап берілгендерімен есептеледі
+  Object.entries(state.requests).forEach(([k,r]) => {
+    if (r.status === "testing" && !(test && reqKey(session, test.subjectId) === k)){
+      const [login, sid] = k.split("|");
+      const s = USERS[login].subjects.find(x => x.id === sid);
+      computeResult(r, SUBJECTS[sid], s, r.answers || []);
+    }
+  });
+  save();
+}
+function viewStudent(){
+  finalizeAbandoned();
+  const u = user();
+  const cards = u.subjects.map(s => {
+    const subj = SUBJECTS[s.id], c = check(s), r = getReq(session, s.id), a = rkAvg(s);
+    let chip = "", action = "";
+    if (c.code === "ok") chip = `<span class="chip ok">✓ Допуск бар</span>`;
+    else if (c.code !== "eligible") chip = `<span class="chip bad">✕ Мүмкіндік жоқ</span>`;
+    else if (!r){ chip = `<span class="chip info">✦ Мүмкіндік бар</span>`; action = `<button class="btn wide" onclick="requestChance('${s.id}')">🙋 Мүмкіндік сұрау</button>`; }
+    else if (r.status === "pending"){ chip = `<span class="chip wait">⏳ Мұғалімде қаралуда</span>`; action = `<div class="why">Өтінім жіберілді. Мұғалім шешім қабылдағанда осы жерде «Тестті бастау» батырмасы шығады.</div>`; }
+    else if (r.status === "approved"){ chip = `<span class="chip ok">✓ Мұғалім рұқсат берді</span>`; action = `<button class="btn wide" onclick="startFace('${s.id}')">🧑‍💻 Face ID арқылы тестті бастау</button>`; }
+    else if (r.status === "rejected"){ chip = `<span class="chip bad">✕ Мұғалім бас тартты</span>`; }
+    else if (r.status === "done"){
+      chip = r.passed ? `<span class="chip ok">🔥 Тест өтті · РК ${fmt(r.newAvg)}</span>` : `<span class="chip bad">Тест өтпеді · РК ${fmt(r.newAvg)}</span>`;
+      action = `<div class="why">Нәтиже: ${r.correct}/${r.total} дұрыс = ${r.percent}%. Тест бір рет қана тапсырылады.</div>`;
+    }
+    const shown = r && r.status === "done" ? r.newAvg : a;
+    return `<div class="card subj">
+      <div class="subj-head"><div class="subj-ic">${subj.icon}</div><div><h3>${subj.name}</h3><div class="muted small">${subj.prof}</div></div><div style="margin-left:auto">${chip}</div></div>
+      <div class="nums">
+        <div class="num"><small>РК1</small><b>${s.rk1}</b></div><div class="num"><small>РК2</small><b>${s.rk2}</b></div>
+        <div class="num"><small>Орташа</small><b>${fmt(shown)}</b></div><div class="num"><small>Қатысу</small><b>${s.att}%</b></div>
+      </div>
+      <div class="bar"><i style="width:${Math.min(100,shown)}%"></i><div class="mark" style="left:${CONFIG.PASS_MIN}%"><span>допуск ${CONFIG.PASS_MIN}</span></div></div>
+      <div class="why" style="margin-top:8px">${c.text}</div>
+      ${action}
+    </div>`;
+  }).join("");
+  app.innerHTML = topBar() + `
+    <div class="card banner">
+      <div class="float">${phoenix(1,170)}</div>
+      <div><h2>Сәлем, ${u.name.split(" ")[0]}! 👋</h2>
+      <p class="muted" style="line-height:1.6;margin:0">Төменде пәндеріңіз бойынша рейтингіңіз көрсетілген. Орташа РК ${CONFIG.PASS_MIN}-ден төмен болса, шарттар орындалған жағдайда мұғалімнен <b>екінші мүмкіндік</b> сұрай аласыз. Мұғалім рұқсат берсе, семестр бойынша арнайы тест ашылады.</p></div>
+    </div>
+    <div class="grid">${cards}</div>` + foot();
+}
+function requestChance(sid){
+  state.requests[reqKey(session, sid)] = {status:"pending", created:Date.now()};
+  save(); render();
+  toast(`📨 Өтінім жіберілді. Мұғалімге хабарлама барды: «${SUBJECTS[sid].name}» бойынша баға керек.`);
+}
+
+/* ---------- 3. Face ID ---------- */
+function startFace(sid){ currentSubject = sid; view = "face"; render(); }
+function viewFace(){
+  const u = user();
+  app.innerHTML = topBar() + `<div class="card face-wrap">
+    <h2>🧑‍💻 Тұлғаны тексеру</h2>
+    <p class="muted">Тестті сіздің орныңызға басқа адам тапсырмауы үшін бетіңізді тексереміз. Сурет сақталмайды.</p>
+    <div class="face-box"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      <div class="face-ring" id="ring"><video id="cam" autoplay playsinline muted></video><div class="face-fallback" id="ffb">🙂</div><div class="scan"></div></div>
+    </div>
+    <p id="fstatus">Бетіңізді шеңбердің ортасына қойыңыз</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+      <button class="btn ghost" onclick="view='student';render()">← Артқа</button>
+      <button class="btn" id="fbtn" onclick="scanFace()">Тексеруді бастау</button>
+    </div>
+    <p class="muted small" style="margin-top:14px">Пән: ${SUBJECTS[currentSubject].name} · Студент: ${u.name}</p>
+  </div>`;
+  openCamera();
+}
+async function openCamera(){
+  const st = document.getElementById("fstatus");
+  try{
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no camera api");
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});
+    if (view !== "face"){ stopCam(); return; }
+    document.getElementById("cam").srcObject = stream;
+    document.getElementById("ffb").style.display = "none";
+  }catch(e){
+    if (st) st.textContent = "Камера қолжетімсіз — тексеру демо режимінде жүреді";
+  }
+}
+function stopCam(){ if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; } }
+function scanFace(){
+  const ring = document.getElementById("ring"), st = document.getElementById("fstatus"), b = document.getElementById("fbtn");
+  ring.classList.add("scanning"); b.disabled = true; b.textContent = "Тексерілуде…"; st.textContent = "🔍 Бет белгілері салыстырылуда…";
+  setTimeout(() => {
+    if (view !== "face") return;
+    ring.classList.remove("scanning"); ring.classList.add("verified");
+    st.innerHTML = `<span style="color:var(--ok)">✓ Тұлға расталды: <b>${user().name}</b></span>`;
+    b.disabled = false; b.textContent = "Тестке өту →"; b.onclick = beginTest;
+  }, 3000);
+}
+
+/* ---------- 4. Тест (семестр картасы) ---------- */
+function beginTest(){
+  stopCam();
+  const k = reqKey(session, currentSubject);
+  state.requests[k].status = "testing"; state.requests[k].answers = []; save();
+  test = {subjectId: currentSubject, idx: 0, answers: [], selected: null, endsAt: Date.now() + CONFIG.TEST_MINUTES * 60000};
+  view = "test"; render();
+  timer = setInterval(tick, 1000); tick();
+}
+function viewTest(){
+  const subj = SUBJECTS[test.subjectId], q = subj.questions[test.idx], total = subj.questions.length;
+  const stations = subj.questions.map((x,i) => `<div class="st ${i < test.idx ? "done" : i === test.idx ? "cur" : ""}"><div class="dot">${i < test.idx ? "✓" : i+1}</div><small>${x.week}-апта</small></div>`).join("");
+  const stage = Math.min(3, Math.floor(test.idx / total * 4));
+  const stageText = ["Жұмыртқа әлі ұйықтап жатыр…", "Жұмыртқа жарыла бастады!", "Балапан шықты!", "Феникс қанат жайды!"][stage];
+  const opts = q.o.map((o,i) => `<button class="opt ${test.selected === i ? "sel" : ""}" onclick="selectOpt(${i})"><span class="l">${"ABCD"[i]}</span><span>${o}</span></button>`).join("");
+  const donePct = test.idx / (total - 1) * 100;
+  app.innerHTML = `
+    <div class="test-top">
+      <div class="logo">${phoenix(3,46)} <span>${subj.icon} ${subj.name}</span></div>
+      <div class="timer" id="timer">--:--</div>
+    </div>
+    <div class="card map">
+      <div class="road"></div><div class="road-done" style="width:calc((100% - 60px) * ${Math.min(1, donePct/100)})"></div>
+      <div class="stations">${stations}</div>
+    </div>
+    <div class="test-body">
+      <div class="card grow"><div class="float">${phoenix(stage,170)}</div><p>${stageText}</p><p>Әр дұрыс жауап сені жоғары көтереді</p></div>
+      <div class="card">
+        <div class="q-pic">${q.pic}</div>
+        <div class="muted small">Сұрақ ${test.idx + 1} / ${total} · ${q.week}-апта тақырыбы</div>
+        <div class="q-text">${q.t}</div>
+        <div class="opts">${opts}</div>
+        <div class="err" id="qerr"></div>
+        <button class="btn wide" onclick="nextQ()">${test.idx === total - 1 ? "🔥 Тестті аяқтау" : "Келесі сұрақ →"}</button>
+      </div>
+    </div>`;
+  tick();
+}
+function selectOpt(i){
+  test.selected = i;
+  document.querySelectorAll(".opt").forEach((b,j) => b.classList.toggle("sel", j === i));
+  document.getElementById("qerr").textContent = "";
+}
+function nextQ(){
+  if (test.selected === null){ document.getElementById("qerr").textContent = "Алдымен бір жауапты таңдаңыз."; return; }
+  test.answers.push(test.selected); test.selected = null;
+  const k = reqKey(session, test.subjectId); state.requests[k].answers = test.answers.slice(); save();
+  test.idx++;
+  if (test.idx >= SUBJECTS[test.subjectId].questions.length) finishTest(false);
+  else viewTest();
+}
+function tick(){
+  if (!test) return;
+  const left = Math.max(0, Math.round((test.endsAt - Date.now()) / 1000));
+  const el = document.getElementById("timer");
+  if (el){ el.textContent = "⏱ " + String(Math.floor(left/60)).padStart(2,"0") + ":" + String(left%60).padStart(2,"0"); el.classList.toggle("low", left <= 60); }
+  if (left <= 0) finishTest(true);
+}
+function computeResult(r, subj, s, answers){
+  const total = subj.questions.length;
+  const correct = subj.questions.filter((q,i) => answers[i] === q.a).length;
+  const percent = Math.round(correct / total * 100);
+  const passed = percent >= CONFIG.TEST_PASS_PERCENT;
+  const oldAvg = rkAvg(s);
+  Object.assign(r, {status:"done", answers, total, correct, percent, passed, oldAvg, newAvg: passed ? Math.max(oldAvg, CONFIG.NEW_RK_ON_PASS) : oldAvg, finished: Date.now()});
+}
+function finishTest(timeout){
+  clearInterval(timer); timer = null;
+  const subj = SUBJECTS[test.subjectId], s = user().subjects.find(x => x.id === test.subjectId);
+  const r = state.requests[reqKey(session, test.subjectId)];
+  computeResult(r, subj, s, test.answers.slice());
+  save();
+  if (timeout) toast("⏱ Уақыт бітті. Жауап берілген сұрақтар бойынша есептелді.");
+  currentSubject = test.subjectId; test = null; view = "result"; render();
+}
+
+/* ---------- 5. Нәтиже ---------- */
+function viewResult(){
+  const subj = SUBJECTS[currentSubject], r = getReq(session, currentSubject);
+  const review = subj.questions.map((q,i) => {
+    const ok = r.answers[i] === q.a, ans = r.answers[i] === undefined ? "жауап жоқ" : q.o[r.answers[i]];
+    return `<div class="rv"><span>${ok ? "✅" : "❌"}</span><div><b>${q.week}-апта.</b> ${q.t}<br><span class="muted">Сіздің жауабыңыз: ${ans}${ok ? "" : ` · Дұрысы: <span style="color:var(--ok)">${q.o[q.a]}</span>`}</span></div></div>`;
+  }).join("");
+  app.innerHTML = topBar() + `<div class="card result">
+    <div class="float" style="width:200px;margin:0 auto">${phoenix(r.passed ? 3 : 1, 200)}</div>
+    ${r.passed ? campfire() : ""}
+    <h2>${r.passed ? "🔥 Сен күлден қайта көтерілдің!" : "Бұл жолы жетпеді"}</h2>
+    <div class="big ${r.passed ? "fire-text" : ""}">${r.correct} / ${r.total}</div>
+    <div class="formula">
+      <div class="num"><small>Дұрыс жауап</small><b>${r.percent}%</b></div>
+      <span>${r.passed ? "≥" : "<"} ${CONFIG.TEST_PASS_PERCENT}%</span>
+      <div class="num"><small>Ескі орташа РК</small><b>${fmt(r.oldAvg)}</b></div>
+      <span>→</span>
+      <div class="num"><small>Жаңа орташа РК</small><b style="color:${r.passed ? "var(--ok)" : "var(--bad)"}">${fmt(r.newAvg)}</b></div>
+    </div>
+    <p class="muted">${r.passed ? `Допуск алдыңыз. Ереже бойынша РК ${CONFIG.NEW_RK_ON_PASS}-ге дейін ғана көтеріледі.` : `Өту үшін кемінде ${CONFIG.TEST_PASS_PERCENT}% керек еді. РК өзгермеді. Тест тек бір рет тапсырылады.`}</p>
+    <button class="btn" onclick="view='student';render()">Кабинетке қайту</button>
+    <div class="review"><h3>Жауаптарды талдау</h3>${review}</div>
+  </div>` + foot();
+}
+
+/* ---------- 6. Мұғалім панелі ---------- */
+function viewTeacher(){
+  finalizeAbandonedAll();
+  const rows = [];
+  Object.entries(USERS).forEach(([login,u]) => {
+    if (u.role !== "student") return;
+    if (groupFilter !== "all" && u.group !== groupFilter) return;
+    u.subjects.forEach(s => rows.push({login, u, s, c: check(s), r: getReq(login, s.id)}));
+  });
+  const reqs = rows.filter(x => x.r).sort((a,b) => (a.r.status === "pending" ? 0 : 1) - (b.r.status === "pending" ? 0 : 1));
+  const all = Object.values(state.requests);
+  const cnt = st => all.filter(r => r.status === st).length;
+  const statusChip = r => !r ? `<span class="muted small">—</span>` :
+    r.status === "pending" ? `<span class="chip wait">⏳ Күтуде</span>` :
+    r.status === "approved" ? `<span class="chip ok">✓ Рұқсат берілді</span>` :
+    r.status === "testing" ? `<span class="chip info">✍ Тест тапсыруда</span>` :
+    r.status === "rejected" ? `<span class="chip bad">✕ Бас тартылды</span>` :
+    r.passed ? `<span class="chip ok">🔥 ${r.correct}/${r.total} · РК ${fmt(r.newAvg)}</span>` : `<span class="chip bad">${r.correct}/${r.total} · РК ${fmt(r.newAvg)}</span>`;
+  const reqHtml = reqs.length ? reqs.map(x => `<div class="req">
+      <div class="ava">${initials(x.u.name)}</div>
+      <div><b>${x.u.name}</b><div class="muted small">${x.u.group} · ${SUBJECTS[x.s.id].icon} ${SUBJECTS[x.s.id].name}</div></div>
+      <div class="small">РК1 <b>${x.s.rk1}</b> · РК2 <b>${x.s.rk2}</b> · орташа <b>${fmt(rkAvg(x.s))}</b><br>Қатысу <b>${x.s.att}%</b></div>
+      <div class="acts">${x.r.status === "pending"
+        ? `<button class="btn ok sm" onclick="decide('${x.login}','${x.s.id}',true)">✓ Рұқсат беру</button><button class="btn bad sm" onclick="decide('${x.login}','${x.s.id}',false)">✕ Жоқ</button>`
+        : statusChip(x.r)}</div>
+    </div>`).join("")
+    : `<div class="muted" style="padding:20px 0;text-align:center">Әзірге өтінім жоқ. Студенттер мүмкіндік сұрағанда осы жерде көрінеді 🔔</div>`;
+  const tbl = rows.map(x => `<tr>
+      <td>${x.u.name}</td><td>${x.u.group}</td><td>${SUBJECTS[x.s.id].name}</td>
+      <td>${x.s.rk1}</td><td>${x.s.rk2}</td><td><b>${fmt(rkAvg(x.s))}</b></td><td>${x.s.att}%</td>
+      <td>${x.c.code === "ok" ? `<span class="chip ok">Допуск бар</span>` : x.c.code === "eligible" ? `<span class="chip info">Шартқа сай</span>` : `<span class="chip bad" title="${x.c.text}">${x.c.code === "noatt" ? "Қатысу аз" : "РК тым төмен"}</span>`}</td>
+      <td>${statusChip(x.r)}</td></tr>`).join("");
+  const opts = `<option value="all">Барлық топтар</option>` + Object.entries(GROUPS).map(([g,p]) => `<option value="${g}" ${groupFilter === g ? "selected" : ""}>${g} · ${p}</option>`).join("");
+  app.innerHTML = topBar() + `
+    <div class="stats">
+      <div class="card stat"><small>⏳ Күтуде</small><b>${cnt("pending")}</b></div>
+      <div class="card stat"><small>✓ Рұқсат берілген</small><b>${cnt("approved") + cnt("testing")}</b></div>
+      <div class="card stat"><small>🔥 Тест тапсырғандар</small><b>${cnt("done")}</b></div>
+      <div class="card stat"><small>✕ Бас тартылған</small><b>${cnt("rejected")}</b></div>
+    </div>
+    <div class="toolbar"><div><label for="gf">Топ</label><select id="gf" onchange="groupFilter=this.value;render()">${opts}</select></div></div>
+    <div class="card"><div class="sec-title" style="margin-top:0"><h3 style="margin:0">🔔 Студенттердің өтінімдері</h3><span class="muted small">Кімге мүмкіндік беретініңізді өзіңіз таңдайсыз</span></div>${reqHtml}</div>
+    <div class="sec-title"><h3 style="margin:0">👥 Топтағы барлық студенттер</h3></div>
+    <div class="card" style="overflow-x:auto"><table><thead><tr><th>Студент</th><th>Топ</th><th>Пән</th><th>РК1</th><th>РК2</th><th>Орташа</th><th>Қатысу</th><th>Жүйе</th><th>Өтінім</th></tr></thead><tbody>${tbl}</tbody></table></div>
+  ` + foot();
+}
+function finalizeAbandonedAll(){
+  // мұғалім кіргенде студенттің сессиясы жоқ, сондықтан тек сақталған күйді көрсетеміз
+}
+function decide(login, sid, yes){
+  const r = getReq(login, sid);
+  r.status = yes ? "approved" : "rejected"; r.decided = Date.now(); save(); render();
+  toast(yes ? `✓ ${USERS[login].name} енді тест тапсыра алады.` : `✕ ${USERS[login].name} өтінімі қабылданбады.`);
+}
+
+function resetDemo(){
+  document.getElementById("modal").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <h2>Демо деректерді тазалау</h2>
+    <p class="muted">Барлық өтінімдер мен тест нәтижелері өшіріледі.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Болдырмау</button><button class="btn" onclick="doReset()">Тазалау</button></div>
+  </div></div>`;
+}
+function doReset(){
+  closeModal();
+  state = {requests:{}}; save(); render(); toast("Демо деректер тазаланды.");
+}
+
+/* ---------- ұшқындар (фон) ---------- */
+(function(){
+  const bed = document.getElementById("firebed");
+  for (let i = 0; i < 34; i++){
+    const f = document.createElement("span"); f.className = "fl";
+    const w = 50 + Math.random() * 70, h = 60 + Math.random() * 90;
+    f.style.cssText = `left:calc(${(i / 34 * 104 - 4).toFixed(1)}% - ${w/2}px);width:${w}px;height:${h}px;animation-duration:${(1.1 + Math.random() * 1.3).toFixed(2)}s;animation-delay:-${(Math.random() * 2).toFixed(2)}s`;
+    bed.appendChild(f);
+  }
+  const box = document.getElementById("embers");
+  for (let i = 0; i < 28; i++){
+    const e = document.createElement("span"); e.className = "ember";
+    const s = 3 + Math.random() * 6;
+    e.style.cssText = `left:${Math.random()*100}vw;width:${s}px;height:${s}px;animation-duration:${8 + Math.random()*10}s;animation-delay:${-Math.random()*15}s`;
+    box.appendChild(e);
+  }
+})();
+
+render();
+</script>
+</body>
+</html>
